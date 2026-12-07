@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Assignments">
+<meta name="theme-color" content="#6B3FE7">
+<link rel="manifest" href="manifest.json">
+<title>Assignment Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#6B3FE7; --accent-dark:#5533c4; --bg:#f6f5fb; --card:#fff;
+    --text:#1a1725; --muted:#6c6880; --danger:#e23c4e; --warn:#e8911a; --ok:#1f9d55;
+    --radius:16px; --shadow:0 6px 24px rgba(40,25,90,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--accent),#8a63f0);
+    color:#fff;padding:22px 20px 18px;box-shadow:var(--shadow)}
+  header h1{font-family:'Space Grotesk',sans-serif;margin:0;font-size:1.5rem;letter-spacing:-.5px}
+  header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
+  .wrap{max-width:720px;margin:0 auto;padding:18px}
+  .banner{background:#fff4e2;border:1px solid #f0d8a8;color:#7a5a12;border-radius:12px;
+    padding:12px 14px;font-size:.82rem;margin-bottom:16px;display:none}
+  .banner.show{display:block}
+  .banner button{margin-top:8px;background:var(--warn);color:#fff;border:0;padding:8px 14px;
+    border-radius:8px;font-weight:600;font-size:.82rem}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card h2{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;margin:0 0 14px}
+  label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin:0 0 5px}
+  input,select{width:100%;padding:12px;border:1px solid #e3e0ee;border-radius:10px;font-size:1rem;
+    font-family:inherit;background:#fbfaff;margin-bottom:12px;color:var(--text)}
+  input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .btn{width:100%;background:var(--accent);color:#fff;border:0;padding:14px;border-radius:12px;
+    font-size:1rem;font-weight:600;font-family:inherit}
+  .btn:active{background:var(--accent-dark)}
+  .btn.ghost{background:#efecf9;color:var(--accent)}
+  .list{list-style:none;padding:0;margin:0}
+  .item{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #eeebf6;
+    border-radius:12px;margin-bottom:10px;background:#fbfaff}
+  .item .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+  .item .meta{flex:1;min-width:0}
+  .item .title{font-weight:600;font-size:.98rem}
+  .item .sub{font-size:.8rem;color:var(--muted);margin-top:3px}
+  .item .pill{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:20px;margin-top:6px}
+  .item .del{background:none;border:0;color:var(--muted);font-size:1.2rem;padding:4px 8px}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:.9rem}
+  .legend{display:flex;gap:16px;font-size:.75rem;color:var(--muted);margin-top:4px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  footer{text-align:center;font-size:.72rem;color:var(--muted);padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Assignment Tracker</h1>
+  <p>Add assignments and get reminded before they're due</p>
+</header>
+
+<div class="wrap">
+  <div class="banner" id="notifBanner">
+    Turn on notifications so I can remind you before each assignment is due.
+    <br><button onclick="requestNotif()">Enable Notifications</button>
+  </div>
+
+  <div class="card">
+    <h2>Add an assignment</h2>
+    <label for="title">Assignment name</label>
+    <input id="title" placeholder="e.g. History essay" maxlength="80">
+    <label for="course">Course (optional)</label>
+    <input id="course" placeholder="e.g. HIST 101" maxlength="40">
+    <div class="row">
+      <div>
+        <label for="date">Due date</label>
+        <input id="date" type="date">
+      </div>
+      <div>
+        <label for="time">Due time</label>
+        <input id="time" type="time" value="23:59">
+      </div>
+    </div>
+    <label for="remind">Remind me</label>
+    <select id="remind">
+      <option value="0">At the due time</option>
+      <option value="60">1 hour before</option>
+      <option value="180">3 hours before</option>
+      <option value="1440" selected>1 day before</option>
+      <option value="2880">2 days before</option>
+      <option value="10080">1 week before</option>
+    </select>
+    <button class="btn" onclick="addAssignment()">Add assignment</button>
+  </div>
+
+  <div class="card">
+    <h2>Your assignments</h2>
+    <div class="legend">
+      <span><i style="background:var(--danger)"></i>Overdue / today</span>
+      <span><i style="background:var(--warn)"></i>Soon</span>
+      <span><i style="background:var(--ok)"></i>Later</span>
+    </div>
+    <ul class="list" id="list" style="margin-top:12px"></ul>
+    <div class="empty" id="empty">No assignments yet. Add one above 👆</div>
+  </div>
+</div>
+
+<footer>Data is saved on this device only. Reopen the app now and then so reminders stay scheduled.</footer>
+
+<script>
+/* ---------- storage ---------- */
+const KEY='assignments_v1';
+let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(items));
+
+/* ---------- service worker ---------- */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* ---------- notifications ---------- */
+function updateBanner(){
+  const b=document.getElementById('notifBanner');
+  if('Notification' in window && Notification.permission!=='granted'){b.classList.add('show');}
+  else{b.classList.remove('show');}
+}
+function requestNotif(){
+  if(!('Notification' in window)){alert('This device/browser does not support notifications. Add the app to your Home Screen first (Share → Add to Home Screen), then reopen it.');return;}
+  Notification.requestPermission().then(p=>{
+    updateBanner();
+    if(p==='granted'){new Notification('Reminders on ✅',{body:"I'll alert you before each assignment is due."});scheduleAll();}
+  });
+}
+
+/* fire a notification (via service worker if available, else direct) */
+function fireNotif(title,body){
+  if(Notification.permission!=='granted')return;
+  if(navigator.serviceWorker && navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:title}));
+  } else { new Notification(title,{body}); }
+}
+
+/* timers that run while the app is open */
+let timers=[];
+function scheduleAll(){
+  timers.forEach(t=>clearTimeout(t)); timers=[];
+  const now=Date.now();
+  items.forEach(a=>{
+    const due=new Date(a.due).getTime();
+    const remindAt=due-(a.remind*60000);
+    [[remindAt,`⏰ Due soon: ${a.title}`,`${a.course?a.course+' • ':''}Due ${fmt(a.due)}`],
+     [due,`🚨 Due now: ${a.title}`,`${a.course?a.course+' • ':''}Due right now`]]
+    .forEach(([when,t,b])=>{
+      const delay=when-now;
+      if(delay>0 && delay<2147483647){ timers.push(setTimeout(()=>fireNotif(t,b),delay)); }
+    });
+  });
+}
+
+/* catch anything that came due while the app was closed */
+function checkMissed(){
+  const now=Date.now();
+  items.forEach(a=>{
+    const due=new Date(a.due).getTime();
+    const remindAt=due-(a.remind*60000);
+    if(!a.remindedSoon && now>=remindAt && now<due){ fireNotif(`⏰ Due soon: ${a.title}`,`Due ${fmt(a.due)}`); a.remindedSoon=true; }
+    if(!a.remindedDue && now>=due){ fireNotif(`🚨 Overdue: ${a.title}`,`Was due ${fmt(a.due)}`); a.remindedDue=true; }
+  });
+  save();
+}
+
+/* ---------- rendering ---------- */
+function fmt(iso){
+  const d=new Date(iso);
+  return d.toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+}
+function statusColor(iso){
+  const diff=new Date(iso)-new Date();
+  if(diff<86400000) return 'var(--danger)';
+  if(diff<3*86400000) return 'var(--warn)';
+  return 'var(--ok)';
+}
+function timeLeft(iso){
+  const diff=new Date(iso)-new Date();
+  if(diff<0) return 'Overdue';
+  const d=Math.floor(diff/86400000), h=Math.floor(diff%86400000/3600000);
+  if(d>0) return `${d}d ${h}h left`;
+  const m=Math.floor(diff%3600000/60000);
+  return h>0?`${h}h ${m}m left`:`${m}m left`;
+}
+function render(){
+  items.sort((a,b)=>new Date(a.due)-new Date(b.due));
+  const ul=document.getElementById('list'); ul.innerHTML='';
+  document.getElementById('empty').style.display=items.length?'none':'block';
+  items.forEach((a,i)=>{
+    const li=document.createElement('li'); li.className='item';
+    const c=statusColor(a.due);
+    li.innerHTML=`<span class="dot" style="background:${c}"></span>
+      <div class="meta">
+        <div class="title">${esc(a.title)}</div>
+        <div class="sub">${a.course?esc(a.course)+' • ':''}Due ${fmt(a.due)}</div>
+        <span class="pill" style="background:${c}22;color:${c}">${timeLeft(a.due)}</span>
+      </div>
+      <button class="del" onclick="removeItem(${i})" aria-label="delete">✕</button>`;
+    ul.appendChild(li);
+  });
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- actions ---------- */
+function addAssignment(){
+  const title=document.getElementById('title').value.trim();
+  const course=document.getElementById('course').value.trim();
+  const date=document.getElementById('date').value;
+  const time=document.getElementById('time').value||'23:59';
+  const remind=+document.getElementById('remind').value;
+  if(!title){alert('Give the assignment a name.');return;}
+  if(!date){alert('Pick a due date.');return;}
+  const due=new Date(`${date}T${time}`).toISOString();
+  items.push({title,course,due,remind,remindedSoon:false,remindedDue:false});
+  save(); render(); scheduleAll();
+  document.getElementById('title').value='';
+  document.getElementById('course').value='';
+  if('Notification' in window && Notification.permission==='granted'){
+    fireNotif('Added ✅',`${title} — reminder set.`);
+  }
+}
+function removeItem(i){ items.splice(i,1); save(); render(); scheduleAll(); }
+
+/* ---------- init ---------- */
+const di=document.getElementById('date');
+di.min=new Date().toISOString().split('T')[0];
+di.value=new Date(Date.now()+86400000).toISOString().split('T')[0];
+updateBanner(); render(); checkMissed(); scheduleAll();
+setInterval(render,60000);              // refresh countdowns
+setInterval(checkMissed,60000);         // catch due items while open
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){checkMissed();scheduleAll();} });
+</script>
+</body>
+</html>
